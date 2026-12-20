@@ -7,6 +7,12 @@ Pure **Espressif ESP-IDF v5.x (C + FreeRTOS)** firmware for the **Seeed Studio X
 
 ---
 
+## Wiring Diagram
+
+![MicroRover-4WD Wiring Diagram](../docs/images/wiring_diagram.png)
+
+---
+
 ## Pinout Wiring (`Seeed Studio XIAO ESP32-S3`)
 
 | XIAO Pin | ESP32-S3 GPIO | Connected Signal | Subsystem |

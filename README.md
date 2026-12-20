@@ -62,6 +62,10 @@
 | **Rear Side (`+X` / `+Y`)** | `KCD1-11` Switch & `LX-LISC-V2` Charger | Rear rocker switch (`6.5 mm` pin clearance to PCB); vertical `3S` balanced USB-C charger bay behind rear-right motor bay |
 | **Lower (`Z = 3.0–17.1 mm`)** | `HG7881` 4-Ch Motor Driver & `4× N20` | `HG7881` centered beneath PCB; `4× N20 100 RPM` gearmotors driving `34 mm × 8.6 mm` wheels |
 
+### Electrical Wiring Diagram
+
+![MicroRover-4WD Wiring Diagram](docs/images/wiring_diagram.png)
+
 ---
 
 ## MuJoCo Simulation & Verification
