@@ -1,42 +1,110 @@
-# 4WD Skid-Steer Robot — Fusion 360 CAD & MuJoCo Simulation
+# 4WD Skid-Steer Rover — Fusion 360 CAD & MuJoCo Simulation
 
-Compact, 3D-printable 4WD skid-steer robot enclosure (`99.0 × 70.0 × 67.0 mm`, `PLA Plastic`), complete with Fusion 360 CAD exports (`.step` & 3D-print `.stl`) and a live **MuJoCo 4.2.0** / **MuJoCo Studio** simulation with differential drive, `MPU6050` IMU heading hold, and **Task Studio** navigation verification.
+[![MuJoCo](https://img.shields.io/badge/MuJoCo-4.2.0-0A66C2?style=flat-square)](https://mujoco.org/)
+[![Fusion 360](https://img.shields.io/badge/CAD-Autodesk%20Fusion%20360-E56717?style=flat-square)](https://www.autodesk.com/products/fusion-360/overview)
+[![Material](https://img.shields.io/badge/3D%20Print-PLA%20Plastic-2EA043?style=flat-square)](#mechanical--3d-print-specifications)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
-## Hardware Stack
-- **Controller:** Seeed Studio XIAO ESP32-S3 (front `-X` USB-C port access)
-- **IMU:** MPU6050 6-axis IMU (`mpu6050_accel` + `mpu6050_gyro` modeled in MuJoCo)
-- **Motor Driver:** HG7881 4-Channel Motor Driver
-- **Motors & Wheels:** 4× N20 100 RPM micro metal gearmotors with `34 mm` wheels
-- **Power:** 3S 18650 battery pack (`3× 18650` holder), KCD1-11 rocker power switch, LX-LISC-V2 3S balanced USB-C charger
+A compact, support-free 3D-printable **4WD skid-steer robot rover** (`99.0 × 70.0 × 67.0 mm` enclosure) designed in **Autodesk Fusion 360** and validated in **MuJoCo 4.2.0 / MuJoCo Studio** with differential drive actuation, simulated **MPU6050** IMU heading-hold control, and **Task Studio** navigation verification.
 
-## Repository Layout
+---
+
+## Visual Showcase
+
+| Front Isometric (XIAO USB-C Access) | Rear Isometric (KCD1-11 Switch) | Internal Layout & Electronics Tier |
+| :---: | :---: | :---: |
+| ![Front Isometric View](docs/images/cad_assembly_front_iso.png) | ![Rear Isometric View](docs/images/cad_assembly_rear_iso.png) | ![Internal Electronics View](docs/images/cad_internals_iso.png) |
+
+| MuJoCo Ramp & Obstacle Arena | MuJoCo Multi-Scenario Physics Audit |
+| :---: | :---: |
+| ![MuJoCo Arena Simulation](docs/images/mujoco_arena.png) | ![MuJoCo Physics Audit](docs/images/mujoco_physics_audit.png) |
+
+---
+
+## Mechanical & 3D-Print Specifications
+
+| Parameter | Specification | Notes |
+| :--- | :--- | :--- |
+| **Enclosure Dimensions** | `99.0 × 70.0 × 67.0 mm` | `4WD_Chassis_Base` (`63.5 mm`) + `4WD_Chassis_Lid` (`3.5 mm`) |
+| **Full Assembly Envelope** | `105.6 × 90.2 × 76.0 mm` | Includes `34 mm` wheels and rear rocker switch bevel |
+| **Filament Material** | `PLA Plastic` | Density `1240 kg/m³`, Young's Modulus `3500 MPa`, Poisson's Ratio `0.36`, Yield `50 MPa` |
+| **Printed PLA Mass (100% solid)** | `121.78 g` | Chassis Base: `92.24 g` (`74.39 cm³`) · Lid: `29.54 g` (`23.82 cm³`) |
+| **Printability Features** | Support-free `45°` geometries | Diamond/chamfered side vents, `45°`-peaked USB-C cutouts, flat-print lid |
+| **Motor Retention** | `4×` Snap-in N20 Cradles | `10.80 mm` top throat with `45°` lead-in bevels for top-down motor insertion |
+| **Lid Fasteners** | `4× M3` Screws | Counterbored corner holes at `(-43.8, ±31.8) mm` and `(+48.8, ±31.8) mm` |
+
+---
+
+## Hardware & Electronics Stack
+
+| Tier | Component | Details & Mounting |
+| :--- | :--- | :--- |
+| **Upper (`Z = 39.6–61.6 mm`)** | `3S 18650` Battery Holder | Enclosed under `4WD_Chassis_Lid`, supported on front/rear shelves with `11.0 mm` center wire chute |
+| **Middle (`Z = 20.5–35.0 mm`)** | `50 × 70 mm` Prototype PCB | Hosts `Seeed Studio XIAO ESP32-S3` (USB-C flush at `-X` front wall), `MPU6050` IMU, and `MP1584` 5V buck on female pin strips |
+| **Rear Side (`+X` / `+Y`)** | `KCD1-11` Switch & `LX-LISC-V2` Charger | Rear rocker switch (`6.5 mm` pin clearance to PCB); vertical `3S` balanced USB-C charger bay behind rear-right motor bay |
+| **Lower (`Z = 3.0–17.1 mm`)** | `HG7881` 4-Ch Motor Driver & `4× N20` | `HG7881` centered beneath PCB; `4× N20 100 RPM` gearmotors driving `34 mm × 8.6 mm` wheels |
+
+---
+
+## MuJoCo Simulation & Verification
+
+### Robot Model ([`robot_4wd_rover/model.xml`](robot_4wd_rover/model.xml))
+
+| Property | Value | Details |
+| :--- | :--- | :--- |
+| **Coordinate Convention** | `+X` Front, `+Y` Left, `+Z` Up | Strict SI (`m`, `kg`, `rad`) |
+| **Calibrated Robot Mass** | `410.0 g` (`4.0221 N`) | `362 g` chassis/battery/electronics + `4 × 12 g` wheels |
+| **Wheel Joints & Actuators** | `4×` Hinge (`±12 rad/s`, `±0.18 N·m`) | `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` (`condim="4"`, `friction="1.15 0.015 0.0008"`) |
+| **Simulated IMU (`MPU6050`)** | `<accelerometer>` + `<gyro>` | Mounted at `pos="0.0075 -0.013 0.02765" m` on `mpu6050_imu` site |
+
+### Physics & Task Verification Results
+
+| Check | Outcome | Measured Metrics |
+| :--- | :--- | :--- |
+| **Static & Mesh Hygiene** | **PASS** | `0` errors, `0` warnings (`5` STL visual meshes, clean analytic colliders) |
+| **6-Pose Drop & Hover** | **PASS** | Upright hover gap `-0.048 mm`, normal force `4.0221 N == 4.0221 N`, `0` NaNs |
+| **Auto-Scaled Tilt Sweep** | **INFO** | Static traction/tip limits: `35.2° / 43.0°` (`X`), `41.7° / >55.0°` (`Y`) |
+| **Articulation Sweep (`4` Wheels)** | **PASS** | Full-range wheel rotation with zero self-collision |
+| **Straight Drive Smoke Test** | **PASS** | `8.0 rad/s` for `1.0 s` → `ΔX = +0.1311 m`, `Y = 0.0 m`, `Z = 0.0089 m` |
+| **Task Studio (`rover_ramp_climb`)** | **PASS** | Cleared `4 mm` speed bump & `5.5°` ramp onto `goal_platform`; `4/4` keyframes feasible; `1/1` goal predicate passed (`goal_max_drift_m = 0.00001 m`) |
+
+---
+
+## Repository Structure
+
 ```text
 .
 ├── cad/
-│   ├── step/4WD_Robot_Assembly.step    # Complete Fusion 360 assembly STEP export
+│   ├── step/4WD_Robot_Assembly.step    # Complete Fusion 360 assembly (STEP AP214)
 │   └── stl/
 │       ├── 4WD_Chassis_Base.stl        # Support-free 3D-printable PLA chassis base
 │       └── 4WD_Chassis_Lid.stl         # Flat-print PLA top cover
+├── docs/images/                        # CAD showcase renders & MuJoCo verification plots
 ├── robot_4wd_rover/
-│   ├── model.xml                       # Pure MuJoCo MJCF asset (SI units, actuators & IMU)
-│   └── meshes/                         # Visual STL meshes exported from Fusion 360
-├── messages.py                         # Shared Studio Event/Snapshot dataclasses
-├── sim_plugin.py                       # MuJoCo Studio simulation & skid-steer controller
-├── viewer_plugin.py                    # Dear ImGui Rover Control & telemetry panel
-└── task_spec.json                      # Task Studio navigation goal, predicates & keyframes
+│   ├── model.xml                       # Pure MJCF robot definition
+│   └── meshes/                         # Meters-scaled visual STLs for MuJoCo
+├── messages.py                         # Shared Studio Event & Snapshot dataclasses
+├── sim_plugin.py                       # Arena builder, skid-steer mixer & gyro heading-hold
+├── viewer_plugin.py                    # Dear ImGui Rover Control & IMU/RPM telemetry panel
+├── task_spec.json                      # Task Studio predicates & keyframe definitions
+├── requirements.txt
+└── LICENSE
 ```
 
-## Running the MuJoCo Simulation
+---
 
-Install `mujoco>=4.0.1` (`mujoco.studio` + `mujoco-studio-wasm`) and run with Python 3.11+:
+## Quickstart
 
+### 1. 3D Printing
+Slice [`cad/stl/4WD_Chassis_Base.stl`](cad/stl/4WD_Chassis_Base.stl) and [`cad/stl/4WD_Chassis_Lid.stl`](cad/stl/4WD_Chassis_Lid.stl) directly in **PLA** (`0.2 mm` layer height, `20–25%` gyroid infill, **no supports required**).
+
+### 2. MuJoCo Simulation
 ```bash
-pip install --upgrade "mujoco>=4.0.1" numpy
-python -c "import mujoco; m = mujoco.MjModel.from_xml_path('robot_4wd_rover/model.xml'); print('Loaded', m.nbody, 'bodies')"
+pip install -r requirements.txt
+python -c "import mujoco; m = mujoco.MjModel.from_xml_path('robot_4wd_rover/model.xml'); print('Bodies:', m.nbody, 'Actuators:', m.nu)"
 ```
 
-To launch the interactive **MuJoCo Studio** web simulation with the **4WD Rover Control** panel (`--trust_workspace_plugins`) and **Task Studio** overlays:
-
+To run the interactive **MuJoCo Studio** web simulation with the **4WD Rover Control** panel and **Task Studio** navigation goal overlays:
 ```bash
 python path/to/studiod.py --workspace_dir=. --trust_workspace_plugins --plugins=path/to/task_studio_plugins.py
 ```
