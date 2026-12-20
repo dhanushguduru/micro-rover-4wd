@@ -7,6 +7,7 @@
 > Open-source, support-free 3D-printable **4WD skid-steer rover** (`99.0 × 70.0 × 67.0 mm`, `PLA Plastic`) designed in **Autodesk Fusion 360** and validated in **MuJoCo 4.2.0 / MuJoCo Studio** with differential drive actuation, simulated **MPU6050** IMU heading-hold control, and **Task Studio** navigation verification.
 
 [![MuJoCo](https://img.shields.io/badge/MuJoCo-4.2.0-0A66C2?style=flat-square)](https://mujoco.org/)
+[![Launch MuJoCo in Browser](https://img.shields.io/badge/Launch%20Sim-MuJoCo%20WASM-22C55E?style=flat-square)](https://dhanushguduru.github.io/micro-rover-4wd/)
 [![Fusion 360](https://img.shields.io/badge/CAD-Autodesk%20Fusion%20360-E56717?style=flat-square)](https://www.autodesk.com/products/fusion-360/overview)
 [![Material](https://img.shields.io/badge/3D%20Print-PLA%20Plastic-2EA043?style=flat-square)](#mechanical--3d-print-specifications)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
@@ -96,6 +97,8 @@
 
 ```text
 .
+├── .github/workflows/
+│   └── mujoco-browser.yml              # GitHub Action to build & launch MuJoCo WASM in browser
 ├── cad/
 │   ├── 3mf/
 │   │   ├── 4WD_Chassis_Base.3mf        # 3MF printable PLA chassis base
@@ -117,6 +120,10 @@
 │   ├── robot_4wd_rover/
 │   │   ├── model.xml                   # Pure MJCF robot definition
 │   │   └── meshes/                     # Meters-scaled visual STLs for MuJoCo
+│   ├── web/
+│   │   └── index.html                  # Browser Three.js + MuJoCo WASM simulator UI
+│   ├── arena_builder.py                # Shared MjSpec arena builder (Studio & Web)
+│   ├── export_web_scene.py             # Static WASM bundle exporter & XML normalizer
 │   ├── messages.py                     # Shared Studio Event & Snapshot dataclasses
 │   ├── sim_plugin.py                   # Arena builder, skid-steer mixer & gyro heading-hold
 │   ├── viewer_plugin.py                # Dear ImGui Rover Control & IMU/RPM telemetry panel
@@ -133,6 +140,18 @@
 Slice the `.3mf` files ([`cad/3mf/4WD_Chassis_Base.3mf`](cad/3mf/4WD_Chassis_Base.3mf), [`cad/3mf/4WD_Chassis_Lid.3mf`](cad/3mf/4WD_Chassis_Lid.3mf)) or `.stl` files ([`cad/stl/4WD_Chassis_Base.stl`](cad/stl/4WD_Chassis_Base.stl), [`cad/stl/4WD_Chassis_Lid.stl`](cad/stl/4WD_Chassis_Lid.stl)) directly in **PLA** (`0.2 mm` layer height, `20–25%` gyroid infill, **no supports required**).
 
 ### 2. MuJoCo Simulation
+
+#### Option A: Launch Directly in Browser (MuJoCo WASM + GitHub Pages)
+- **Live URL:** https://dhanushguduru.github.io/micro-rover-4wd/ (auto-built and deployed by [`.github/workflows/mujoco-browser.yml`](.github/workflows/mujoco-browser.yml) on push or via **Actions → Launch MuJoCo in Browser → Run workflow**)
+- **Local browser preview:**
+```bash
+pip install -r simulation/requirements.txt
+python simulation/export_web_scene.py --out simulation/_site
+python -m http.server 8000 --directory simulation/_site
+```
+Then open `http://localhost:8000` (controls: `W/A/S/D` or arrow keys, `Climb Ramp Demo`, `Heading Hold`, `Collision Hulls`).
+
+#### Option B: Local Python / MuJoCo Studio
 ```bash
 pip install -r simulation/requirements.txt
 python -c "import mujoco; m = mujoco.MjModel.from_xml_path('simulation/robot_4wd_rover/model.xml'); print('Bodies:', m.nbody, 'Actuators:', m.nu)"

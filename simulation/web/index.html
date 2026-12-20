@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MicroRover-4WD — Live MuJoCo WASM Simulation</title>
+  <style>
+    :root {
+      --bg: #0b111e;
+      --panel: rgba(15, 23, 42, 0.88);
+      --border: rgba(71, 85, 105, 0.65);
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+    }
+    #hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      width: 332px;
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      z-index: 10;
+    }
+    h1 {
+      font-size: 16px;
+      margin: 0 0 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .badge.ok {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+    .badge.goal {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+    .row {
+      margin-bottom: 10px;
+    }
+    .row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 10px 0;
+      font-size: 12px;
+    }
+    .checks label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid rgba(100, 116, 139, 0.5);
+      border-radius: 7px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover {
+      background: #334155;
+      border-color: var(--accent);
+    }
+    button.primary {
+      background: rgba(14, 165, 233, 0.25);
+      border-color: var(--accent);
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+    .telemetry {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .keys {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    kbd {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      color: var(--text);
+    }
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 17, 30, 0.92);
+      z-index: 50;
+      gap: 10px;
+      font-size: 14px;
+    }
+    #loading.hidden { display: none; }
+    #error-box {
+      display: none;
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      font-size: 12px;
+      max-width: 520px;
+      word-break: break-word;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "mujoco-js": "https://cdn.jsdelivr.net/npm/mujoco-js@0.0.7/dist/mujoco_wasm.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loading">
+    <div id="loading-msg">Loading MuJoCo WASM &amp; 4WD Rover meshes…</div>
+    <div id="error-box"></div>
+  </div>
+
+  <div id="canvas-wrap"></div>
+
+  <aside id="hud">
+    <h1>
+      <span>MicroRover-4WD</span>
+      <span id="status-badge" class="badge">INIT</span>
+    </h1>
+    <p class="sub">MuJoCo WASM Physics • N20 Skid-Steer + MPU6050</p>
+
+    <div class="row">
+      <label><span>Linear Speed (m/s)</span><span id="lbl-speed">+0.00</span></label>
+      <input id="rng-speed" type="range" min="-0.18" max="0.18" step="0.01" value="0" />
+    </div>
+    <div class="row">
+      <label><span>Turn Rate (rad/s)</span><span id="lbl-turn">+0.00</span></label>
+      <input id="rng-turn" type="range" min="-3.0" max="3.0" step="0.1" value="0" />
+    </div>
+
+    <div class="btn-grid">
+      <button id="btn-fwd">Fwd</button>
+      <button id="btn-rev">Rev</button>
+      <button id="btn-left">Turn L</button>
+      <button id="btn-right">Turn R</button>
+    </div>
+    <div class="btn-grid-2">
+      <button id="btn-demo" class="primary">Climb Ramp Demo</button>
+      <button id="btn-stop" class="danger">Stop (Space)</button>
+    </div>
+    <div class="btn-grid-2">
+      <button id="btn-reset">Reset Pose (R)</button>
+      <button id="btn-cam">Reset Camera</button>
+    </div>
+
+    <div class="checks">
+      <label><input id="chk-imu" type="checkbox" checked /> Heading Hold</label>
+      <label><input id="chk-follow" type="checkbox" checked /> Follow Rover</label>
+      <label><input id="chk-col" type="checkbox" /> Collision Hulls</label>
+      <label><input id="chk-pause" type="checkbox" /> Pause Physics</label>
+    </div>
+
+    <div class="telemetry" id="telemetry">
+      Time: 0.00 s &nbsp; Speed: 0.000 m/s<br />
+      Pos: (+0.000, +0.000, +0.000) m<br />
+      MPU6050 Gyro Z: +0.00 rad/s<br />
+      RPM FL:+0 FR:+0 RL:+0 RR:+0
+    </div>
+
+    <div class="keys">
+      Drive: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or Arrows •
+      Stop: <kbd>Space</kbd> • Reset: <kbd>R</kbd> • Orbit: Drag / Scroll
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import loadMujoco from 'mujoco-js';
+
+    const WHEEL_RADIUS = 0.017;
+    const HALF_TRACK = 0.0408;
+    const SKID_FACTOR = 1.6;
+    const MAX_WHEEL_RAD_S = 11.0;
+
+    const MESH_FILES = [
+      'battery_pack.stl',
+      'chassis_base.stl',
+      'chassis_lid.stl',
+      'electronics_and_motors.stl',
+      'wheel_34mm.stl',
+    ];
+
+    const loadingEl = document.getElementById('loading');
+    const loadingMsg = document.getElementById('loading-msg');
+    const errorBox = document.getElementById('error-box');
+    const statusBadge = document.getElementById('status-badge');
+    const telemetryEl = document.getElementById('telemetry');
+
+    const rngSpeed = document.getElementById('rng-speed');
+    const rngTurn = document.getElementById('rng-turn');
+    const lblSpeed = document.getElementById('lbl-speed');
+    const lblTurn = document.getElementById('lbl-turn');
+    const chkImu = document.getElementById('chk-imu');
+    const chkFollow = document.getElementById('chk-follow');
+    const chkCol = document.getElementById('chk-col');
+    const chkPause = document.getElementById('chk-pause');
+
+    let targetSpeed = 0.0;
+    let targetTurn = 0.0;
+    let autoDemo = false;
+
+    function syncSliders() {
+      rngSpeed.value = targetSpeed.toFixed(2);
+      rngTurn.value = targetTurn.toFixed(1);
+      lblSpeed.textContent = (targetSpeed >= 0 ? '+' : '') + targetSpeed.toFixed(2);
+      lblTurn.textContent = (targetTurn >= 0 ? '+' : '') + targetTurn.toFixed(2);
+    }
+
+    function makeCheckerTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#252b36';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = '#1b2029';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.fillRect(128, 128, 128, 128);
+      ctx.strokeStyle = '#3c4657';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(0, 0, 256, 256);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(24, 24);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createMeshBufferGeometry(model, meshId) {
+      const vAdr = model.mesh_vertadr[meshId];
+      const vNum = model.mesh_vertnum[meshId];
+      const fAdr = model.mesh_faceadr[meshId];
+      const fNum = model.mesh_facenum[meshId];
+
+      const positions = new Float32Array(vNum * 3);
+      for (let i = 0; i < vNum * 3; i++) {
+        positions[i] = model.mesh_vert[vAdr * 3 + i];
+      }
+      const indices = new Uint32Array(fNum * 3);
+      for (let i = 0; i < fNum * 3; i++) {
+        indices[i] = model.mesh_face[fAdr * 3 + i];
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setIndex(new THREE.BufferAttribute(indices, 1));
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function resolveGeomMaterial(model, g, isCollision) {
+      if (isCollision) {
+        return new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.35,
+          roughness: 0.5,
+          depthWrite: false,
+        });
+      }
+      const matId = model.geom_matid[g];
+      let r, gr, b, a;
+      if (matId >= 0) {
+        r = model.mat_rgba[matId * 4];
+        gr = model.mat_rgba[matId * 4 + 1];
+        b = model.mat_rgba[matId * 4 + 2];
+        a = model.mat_rgba[matId * 4 + 3];
+      } else {
+        r = model.geom_rgba[g * 4];
+        gr = model.geom_rgba[g * 4 + 1];
+        b = model.geom_rgba[g * 4 + 2];
+        a = model.geom_rgba[g * 4 + 3];
+      }
+      const color = new THREE.Color(r, gr, b);
+      const isPlane = model.geom_type[g] === 0;
+      return new THREE.MeshStandardMaterial({
+        color: isPlane ? 0xffffff : color,
+        map: isPlane ? makeCheckerTexture() : null,
+        roughness: matId >= 0 ? model.mat_roughness[matId] : 0.45,
+        metalness: 0.12,
+        transparent: a < 0.99,
+        opacity: a,
+      });
+    }
+
+    async function init() {
+      loadingMsg.textContent = 'Initializing MuJoCo WebAssembly runtime…';
+      const mujoco = await loadMujoco();
+
+      try { mujoco.FS.mkdir('/working'); } catch (_) {}
+      try { mujoco.FS.mount(mujoco.MEMFS, { root: '.' }, '/working'); } catch (_) {}
+      try { mujoco.FS.mkdir('/working/meshes'); } catch (_) {}
+
+      loadingMsg.textContent = 'Downloading scene.xml & robot STL meshes…';
+      const xmlRes = await fetch('./scene.xml');
+      if (!xmlRes.ok) throw new Error(`Failed to fetch scene.xml (${xmlRes.status})`);
+      mujoco.FS.writeFile('/working/scene.xml', await xmlRes.text());
+
+      await Promise.all(
+        MESH_FILES.map(async (fname) => {
+          const res = await fetch(`./meshes/${fname}`);
+          if (!res.ok) throw new Error(`Failed to fetch meshes/${fname} (${res.status})`);
+          const buf = new Uint8Array(await res.arrayBuffer());
+          mujoco.FS.writeFile(`/working/meshes/${fname}`, buf);
+        })
+      );
+
+      loadingMsg.textContent = 'Compiling 4WD rover physics model…';
+      const model = mujoco.MjModel.loadFromXML('/working/scene.xml');
+      const data = new mujoco.MjData(model);
+      mujoco.mj_forward(model, data);
+
+      const idAct = (name) => mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR.value, name);
+      const idBody = (name) => mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY.value, name);
+      const sensAdr = (name) => {
+        const sid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SENSOR.value, name);
+        return sid >= 0 ? model.sensor_adr[sid] : -1;
+      };
+
+      const actFl = idAct('rover_wheel_fl_drive');
+      const actFr = idAct('rover_wheel_fr_drive');
+      const actRl = idAct('rover_wheel_rl_drive');
+      const actRr = idAct('rover_wheel_rr_drive');
+      const roverBodyId = idBody('rover_mount');
+      const gyroAdr = sensAdr('rover_mpu6050_gyro');
+      const wvelFl = sensAdr('rover_wheel_fl_vel');
+      const wvelFr = sensAdr('rover_wheel_fr_vel');
+      const wvelRl = sensAdr('rover_wheel_rl_vel');
+      const wvelRr = sensAdr('rover_wheel_rr_vel');
+
+      // Three.js Z-up WebGL scene matching MuJoCo world coordinates
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x101827);
+      scene.fog = new THREE.Fog(0x101827, 2.5, 9.0);
+
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.01, 40);
+      camera.up.set(0, 0, 1);
+      camera.position.set(0.65, -0.78, 0.48);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      document.getElementById('canvas-wrap').appendChild(renderer.domElement);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.target.set(0.28, 0.0, 0.04);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+      const keyLight = new THREE.DirectionalLight(0xfff8ef, 1.55);
+      keyLight.position.set(1.2, -1.0, 2.2);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.camera.near = 0.2;
+      keyLight.shadow.camera.far = 8.0;
+      const d = 1.6;
+      keyLight.shadow.camera.left = -d;
+      keyLight.shadow.camera.right = d;
+      keyLight.shadow.camera.top = d;
+      keyLight.shadow.camera.bottom = -d;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
+      fillLight.position.set(-1.5, 1.2, 1.0);
+      scene.add(fillLight);
+
+      // Build Three.js mesh for every MuJoCo geom
+      const mjtG = mujoco.mjtGeom;
+      const geomMeshes = [];
+      const collisionMeshes = [];
+      const meshCache = new Map();
+
+      for (let g = 0; g < model.ngeom; g++) {
+        const gType = model.geom_type[g];
+        const gGroup = model.geom_group[g];
+        const isCollision = gGroup === 3;
+        const sx = model.geom_size[g * 3];
+        const sy = model.geom_size[g * 3 + 1];
+        const sz = model.geom_size[g * 3 + 2];
+
+        let geo = null;
+        if (gType === mjtG.mjGEOM_PLANE.value) {
+          geo = new THREE.PlaneGeometry(8, 8);
+        } else if (gType === mjtG.mjGEOM_SPHERE.value) {
+          geo = new THREE.SphereGeometry(sx, 24, 16);
+        } else if (gType === mjtG.mjGEOM_CAPSULE.value) {
+          geo = new THREE.CapsuleGeometry(sx, sy * 2, 10, 20);
+          geo.rotateX(Math.PI / 2);
+        } else if (gType === mjtG.mjGEOM_CYLINDER.value) {
+          geo = new THREE.CylinderGeometry(sx, sx, sy * 2, 28);
+          geo.rotateX(Math.PI / 2);
+        } else if (gType === mjtG.mjGEOM_BOX.value) {
+          geo = new THREE.BoxGeometry(sx * 2, sy * 2, sz * 2);
+        } else if (gType === mjtG.mjGEOM_MESH.value) {
+          const dataId = model.geom_dataid[g];
+          if (!meshCache.has(dataId)) {
+            meshCache.set(dataId, createMeshBufferGeometry(model, dataId));
+          }
+          geo = meshCache.get(dataId);
+        }
+
+        if (!geo) {
+          geomMeshes.push(null);
+          continue;
+        }
+
+        const mat = resolveGeomMaterial(model, g, isCollision);
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = !isCollision && gType !== mjtG.mjGEOM_PLANE.value;
+        mesh.receiveShadow = !isCollision;
+        mesh.visible = !isCollision || chkCol.checked;
+        mesh.matrixAutoUpdate = false;
+        scene.add(mesh);
+        geomMeshes.push(mesh);
+        if (isCollision) collisionMeshes.push(mesh);
+      }
+
+      const m4 = new THREE.Matrix4();
+      function syncTransforms() {
+        const xp = data.geom_xpos;
+        const xm = data.geom_xmat;
+        for (let g = 0; g < model.ngeom; g++) {
+          const mesh = geomMeshes[g];
+          if (!mesh) continue;
+          const p = g * 3;
+          const m = g * 9;
+          mesh.matrix.set(
+            xm[m],     xm[m + 1], xm[m + 2], xp[p],
+            xm[m + 3], xm[m + 4], xm[m + 5], xp[p + 1],
+            xm[m + 6], xm[m + 7], xm[m + 8], xp[p + 2],
+            0,         0,         0,         1
+          );
+          mesh.matrixWorldNeedsUpdate = true;
+        }
+      }
+
+      function applyControl() {
+        if (Math.min(actFl, actFr, actRl, actRr) < 0) return;
+        let yawCmd = targetTurn;
+        if (chkImu.checked && gyroAdr >= 0 && Math.abs(targetSpeed) > 0.005) {
+          const gyroZ = data.sensordata[gyroAdr + 2];
+          yawCmd = targetTurn + 0.65 * (targetTurn - gyroZ);
+        }
+        const omegaL = Math.max(
+          -MAX_WHEEL_RAD_S,
+          Math.min(MAX_WHEEL_RAD_S, (targetSpeed - yawCmd * HALF_TRACK * SKID_FACTOR) / WHEEL_RADIUS)
+        );
+        const omegaR = Math.max(
+          -MAX_WHEEL_RAD_S,
+          Math.min(MAX_WHEEL_RAD_S, (targetSpeed + yawCmd * HALF_TRACK * SKID_FACTOR) / WHEEL_RADIUS)
+        );
+        data.ctrl[actFl] = omegaL;
+        data.ctrl[actRl] = omegaL;
+        data.ctrl[actFr] = omegaR;
+        data.ctrl[actRr] = omegaR;
+      }
+
+      function resetSim() {
+        autoDemo = false;
+        targetSpeed = 0.0;
+        targetTurn = 0.0;
+        syncSliders();
+        mujoco.mj_resetData(model, data);
+        mujoco.mj_forward(model, data);
+      }
+
+      // UI Wiring
+      rngSpeed.addEventListener('input', () => {
+        autoDemo = false;
+        targetSpeed = parseFloat(rngSpeed.value);
+        syncSliders();
+      });
+      rngTurn.addEventListener('input', () => {
+        autoDemo = false;
+        targetTurn = parseFloat(rngTurn.value);
+        syncSliders();
+      });
+      document.getElementById('btn-fwd').onclick = () => { autoDemo = false; targetSpeed = 0.14; targetTurn = 0.0; syncSliders(); };
+      document.getElementById('btn-rev').onclick = () => { autoDemo = false; targetSpeed = -0.14; targetTurn = 0.0; syncSliders(); };
+      document.getElementById('btn-left').onclick = () => { autoDemo = false; targetSpeed = 0.08; targetTurn = 1.6; syncSliders(); };
+      document.getElementById('btn-right').onclick = () => { autoDemo = false; targetSpeed = 0.08; targetTurn = -1.6; syncSliders(); };
+      document.getElementById('btn-stop').onclick = () => { autoDemo = false; targetSpeed = 0.0; targetTurn = 0.0; syncSliders(); };
+      document.getElementById('btn-reset').onclick = resetSim;
+      document.getElementById('btn-cam').onclick = () => {
+        camera.position.set(0.65, -0.78, 0.48);
+        controls.target.set(0.28, 0.0, 0.04);
+        controls.update();
+      };
+      document.getElementById('btn-demo').onclick = () => {
+        resetSim();
+        autoDemo = true;
+        targetSpeed = 0.15;
+        targetTurn = 0.0;
+        syncSliders();
+      };
+      chkCol.onchange = () => {
+        for (const m of collisionMeshes) m.visible = chkCol.checked;
+      };
+
+      const keysDown = new Set();
+      function updateFromKeys() {
+        let s = 0, t = 0;
+        if (keysDown.has('KeyW') || keysDown.has('ArrowUp')) s += 0.15;
+        if (keysDown.has('KeyS') || keysDown.has('ArrowDown')) s -= 0.15;
+        if (keysDown.has('KeyA') || keysDown.has('ArrowLeft')) t += 1.6;
+        if (keysDown.has('KeyD') || keysDown.has('ArrowRight')) t -= 1.6;
+        if (s !== 0 || t !== 0) {
+          autoDemo = false;
+          targetSpeed = s || 0.06;
+          targetTurn = t;
+          syncSliders();
+        }
+      }
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          autoDemo = false;
+          targetSpeed = 0;
+          targetTurn = 0;
+          syncSliders();
+          return;
+        }
+        if (e.code === 'KeyR') {
+          resetSim();
+          return;
+        }
+        if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+          keysDown.add(e.code);
+          updateFromKeys();
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (keysDown.delete(e.code) && keysDown.size === 0) {
+          targetSpeed = 0;
+          targetTurn = 0;
+          syncSliders();
+        } else if (keysDown.size > 0) {
+          updateFromKeys();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      statusBadge.textContent = 'LIVE WASM';
+      statusBadge.className = 'badge ok';
+      loadingEl.classList.add('hidden');
+      syncTransforms();
+
+      let lastTs = performance.now();
+      let accumulator = 0;
+      const dt = model.opt.timestep || 0.002;
+      const rToRpm = 60.0 / (2.0 * Math.PI);
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const frameDt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        if (!chkPause.checked) {
+          accumulator += frameDt;
+          let substeps = 0;
+          while (accumulator >= dt && substeps < 30) {
+            applyControl();
+            mujoco.mj_step(model, data);
+            accumulator -= dt;
+            substeps++;
+          }
+        }
+
+        // Update auto-demo stop on goal platform (X >= 1.03 m)
+        const px = roverBodyId >= 0 ? data.xpos[roverBodyId * 3] : 0;
+        const py = roverBodyId >= 0 ? data.xpos[roverBodyId * 3 + 1] : 0;
+        const pz = roverBodyId >= 0 ? data.xpos[roverBodyId * 3 + 2] : 0;
+
+        if (autoDemo && px >= 1.03) {
+          autoDemo = false;
+          targetSpeed = 0.0;
+          targetTurn = 0.0;
+          syncSliders();
+        }
+
+        const onGoal = px >= 0.96 && px <= 1.14 && Math.abs(py) <= 0.12 && pz >= 0.036;
+        if (onGoal) {
+          statusBadge.textContent = 'ON GOAL';
+          statusBadge.className = 'badge goal';
+        } else {
+          statusBadge.textContent = 'LIVE WASM';
+          statusBadge.className = 'badge ok';
+        }
+
+        if (chkFollow.checked && roverBodyId >= 0) {
+          controls.target.lerp(new THREE.Vector3(px, py, pz + 0.03), 0.12);
+        }
+
+        syncTransforms();
+        controls.update();
+        renderer.render(scene, camera);
+
+        const gz = gyroAdr >= 0 ? data.sensordata[gyroAdr + 2] : 0;
+        const rpmFl = wvelFl >= 0 ? data.sensordata[wvelFl] * rToRpm : 0;
+        const rpmFr = wvelFr >= 0 ? data.sensordata[wvelFr] * rToRpm : 0;
+        const rpmRl = wvelRl >= 0 ? data.sensordata[wvelRl] * rToRpm : 0;
+        const rpmRr = wvelRr >= 0 ? data.sensordata[wvelRr] * rToRpm : 0;
+        const vLin = roverBodyId >= 0 ? Math.abs(rpmFl + rpmFr) * 0.5 * (1 / rToRpm) * WHEEL_RADIUS : 0;
+
+        telemetryEl.innerHTML =
+          `Time: ${data.time.toFixed(2)} s &nbsp; Est Speed: ${vLin.toFixed(3)} m/s<br>` +
+          `Pos: (${px >= 0 ? '+' : ''}${px.toFixed(3)}, ${py >= 0 ? '+' : ''}${py.toFixed(3)}, ${pz >= 0 ? '+' : ''}${pz.toFixed(3)}) m<br>` +
+          `MPU6050 Gyro Z: ${gz >= 0 ? '+' : ''}${gz.toFixed(2)} rad/s<br>` +
+          `RPM FL:${rpmFl.toFixed(0)} FR:${rpmFr.toFixed(0)} RL:${rpmRl.toFixed(0)} RR:${rpmRr.toFixed(0)}`;
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    init().catch((err) => {
+      console.error(err);
+      loadingMsg.textContent = 'Failed to initialize MuJoCo WASM simulation.';
+      errorBox.style.display = 'block';
+      errorBox.textContent = String(err?.message || err);
+    });
+  </script>
+</body>
+</html>
