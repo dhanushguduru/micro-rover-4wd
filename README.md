@@ -9,7 +9,12 @@ A compact, support-free 3D-printable **4WD skid-steer robot rover** (`99.0 × 70
 
 ---
 
-## Simulation Videos
+## Simulation & CAD Videos
+
+| Exploded Assembly View (`8 s`) | 6-Stage Design & Build Process (`9 s`) |
+| :---: | :---: |
+| ![Exploded Assembly View](docs/videos/rover_exploded_view.gif) | ![Design & Build Process](docs/videos/rover_design_process.gif) |
+| **MP4:** [`docs/videos/rover_exploded_view.mp4`](docs/videos/rover_exploded_view.mp4) | **MP4:** [`docs/videos/rover_design_process.mp4`](docs/videos/rover_design_process.mp4) |
 
 | Ramp Climb, Bump Cross & Skid-Steer Turn (`10 s`) | 360° Filament PBR Showcase & Collision Overlay (`8 s`) |
 | :---: | :---: |
