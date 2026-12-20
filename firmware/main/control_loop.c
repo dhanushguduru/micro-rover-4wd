@@ -73,7 +73,7 @@ static void control_task(void *arg) {
       float lin = clampf(st.linear_mps, -ROVER_MAX_LINEAR_MPS, ROVER_MAX_LINEAR_MPS);
       float yaw_cmd = clampf(st.turn_rps, -ROVER_MAX_TURN_RPS, ROVER_MAX_TURN_RPS);
 
-      // Same heading-hold proportional gyro yaw loop validated in MuJoCo sim_plugin.py
+      // Same heading-hold proportional gyro yaw loop validated in MuJoCo simulation/sim_plugin.py
       if (st.heading_hold && imu_ok && fabsf(lin) > 0.005f) {
         yaw_cmd += 0.65f * (yaw_cmd - gyro[2]);
       }

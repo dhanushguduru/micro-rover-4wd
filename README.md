@@ -70,7 +70,7 @@
 
 ## MuJoCo Simulation & Verification
 
-### Robot Model ([`robot_4wd_rover/model.xml`](robot_4wd_rover/model.xml))
+### Robot Model ([`simulation/robot_4wd_rover/model.xml`](simulation/robot_4wd_rover/model.xml))
 
 | Property | Value | Details |
 | :--- | :--- | :--- |
@@ -108,14 +108,20 @@
 ├── docs/
 │   ├── images/                         # CAD showcase renders, keyframe sheets & physics plots
 │   └── videos/                         # Simulated rollout & 360° Filament PBR turntable (.mp4 + .gif)
-├── robot_4wd_rover/
-│   ├── model.xml                       # Pure MJCF robot definition
-│   └── meshes/                         # Meters-scaled visual STLs for MuJoCo
-├── messages.py                         # Shared Studio Event & Snapshot dataclasses
-├── sim_plugin.py                       # Arena builder, skid-steer mixer & gyro heading-hold
-├── viewer_plugin.py                    # Dear ImGui Rover Control & IMU/RPM telemetry panel
-├── task_spec.json                      # Task Studio predicates & keyframe definitions
-├── requirements.txt
+├── firmware/
+│   ├── main/                           # ESP-IDF v5.x firmware (HG7881 PWM, MPU6050 I2C, Wi-Fi/ESP-NOW)
+│   ├── CMakeLists.txt
+│   ├── sdkconfig.defaults
+│   └── README.md                       # Pinout table, build & flash guide
+├── simulation/
+│   ├── robot_4wd_rover/
+│   │   ├── model.xml                   # Pure MJCF robot definition
+│   │   └── meshes/                     # Meters-scaled visual STLs for MuJoCo
+│   ├── messages.py                     # Shared Studio Event & Snapshot dataclasses
+│   ├── sim_plugin.py                   # Arena builder, skid-steer mixer & gyro heading-hold
+│   ├── viewer_plugin.py                # Dear ImGui Rover Control & IMU/RPM telemetry panel
+│   ├── task_spec.json                  # Task Studio predicates & keyframe definitions
+│   └── requirements.txt
 └── LICENSE
 ```
 
@@ -128,11 +134,11 @@ Slice the `.3mf` files ([`cad/3mf/4WD_Chassis_Base.3mf`](cad/3mf/4WD_Chassis_Bas
 
 ### 2. MuJoCo Simulation
 ```bash
-pip install -r requirements.txt
-python -c "import mujoco; m = mujoco.MjModel.from_xml_path('robot_4wd_rover/model.xml'); print('Bodies:', m.nbody, 'Actuators:', m.nu)"
+pip install -r simulation/requirements.txt
+python -c "import mujoco; m = mujoco.MjModel.from_xml_path('simulation/robot_4wd_rover/model.xml'); print('Bodies:', m.nbody, 'Actuators:', m.nu)"
 ```
 
 To run the interactive **MuJoCo Studio** web simulation with the **4WD Rover Control** panel and **Task Studio** navigation goal overlays:
 ```bash
-python path/to/studiod.py --workspace_dir=. --trust_workspace_plugins --plugins=path/to/task_studio_plugins.py
+python path/to/studiod.py --workspace_dir=simulation --trust_workspace_plugins --plugins=path/to/task_studio_plugins.py
 ```

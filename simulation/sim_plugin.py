@@ -45,7 +45,7 @@ class SimPlugin(plugin.SimPlugin):
   def build_spec(self) -> mujoco.MjSpec:
     spec = mujoco.MjSpec()
     spec.modelname = '4wd_robot_arena'
-    spec.meshdir = 'robot_4wd_rover/meshes'
+    spec.meshdir = os.path.join(WORKSPACE_DIR, 'robot_4wd_rover', 'meshes')
     spec.option.timestep = 0.002
     spec.option.integrator = mujoco.mjtIntegrator.mjINT_IMPLICITFAST
 
