@@ -9,15 +9,24 @@ A compact, support-free 3D-printable **4WD skid-steer robot rover** (`99.0 × 70
 
 ---
 
+## Simulation Videos
+
+| Ramp Climb, Bump Cross & Skid-Steer Turn (`10 s`) | 360° Filament PBR Showcase & Collision Overlay (`8 s`) |
+| :---: | :---: |
+| ![Ramp Climb Rollout](docs/videos/rover_ramp_climb.gif) | ![360 Turntable Showcase](docs/videos/rover_turntable.gif) |
+| **MP4:** [`docs/videos/rover_ramp_climb.mp4`](docs/videos/rover_ramp_climb.mp4) | **MP4:** [`docs/videos/rover_turntable.mp4`](docs/videos/rover_turntable.mp4) |
+
+---
+
 ## Visual Showcase
 
 | Front Isometric (XIAO USB-C Access) | Rear Isometric (KCD1-11 Switch) | Internal Layout & Electronics Tier |
 | :---: | :---: | :---: |
 | ![Front Isometric View](docs/images/cad_assembly_front_iso.png) | ![Rear Isometric View](docs/images/cad_assembly_rear_iso.png) | ![Internal Electronics View](docs/images/cad_internals_iso.png) |
 
-| MuJoCo Ramp & Obstacle Arena | MuJoCo Multi-Scenario Physics Audit |
-| :---: | :---: |
-| ![MuJoCo Arena Simulation](docs/images/mujoco_arena.png) | ![MuJoCo Physics Audit](docs/images/mujoco_physics_audit.png) |
+| MuJoCo Ramp & Obstacle Arena | MuJoCo Multi-Scenario Physics Audit | 360° Turntable Keyframe Sheet |
+| :---: | :---: | :---: |
+| ![MuJoCo Arena Simulation](docs/images/mujoco_arena.png) | ![MuJoCo Physics Audit](docs/images/mujoco_physics_audit.png) | ![Turntable Keyframes](docs/images/rover_turntable_keyframes.png) |
 
 ---
 
@@ -79,7 +88,9 @@ A compact, support-free 3D-printable **4WD skid-steer robot rover** (`99.0 × 70
 │   └── stl/
 │       ├── 4WD_Chassis_Base.stl        # Support-free 3D-printable PLA chassis base
 │       └── 4WD_Chassis_Lid.stl         # Flat-print PLA top cover
-├── docs/images/                        # CAD showcase renders & MuJoCo verification plots
+├── docs/
+│   ├── images/                         # CAD showcase renders, keyframe sheets & physics plots
+│   └── videos/                         # Simulated rollout & 360° Filament PBR turntable (.mp4 + .gif)
 ├── robot_4wd_rover/
 │   ├── model.xml                       # Pure MJCF robot definition
 │   └── meshes/                         # Meters-scaled visual STLs for MuJoCo
