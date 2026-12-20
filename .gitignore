@@ -1,0 +1,12 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Temporary MuJoCo / Fusion / OS files
+_verify_scene.xml
+.DS_Store
+Thumbs.db
+*.tmp

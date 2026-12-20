@@ -1,0 +1,103 @@
+<mujoco model="robot_4wd_rover">
+  <compiler angle="radian" meshdir="meshes" autolimits="true"/>
+
+  <default>
+    <default class="rover">
+      <default class="visual">
+        <geom group="2" contype="0" conaffinity="0" density="0" mass="0"/>
+      </default>
+      <default class="collision">
+        <geom group="3" contype="1" conaffinity="1" rgba="0.20 0.65 0.95 0.45" solref="0.01 1" solimp="0.9 0.95 0.001"/>
+        <default class="wheel_col">
+          <geom type="cylinder" size="0.017 0.0043" quat="0.7071068 0.7071068 0 0" condim="4" friction="1.15 0.015 0.0008" solref="0.01 1" solimp="0.9 0.95 0.001"/>
+        </default>
+      </default>
+      <default class="site_marker">
+        <site group="4" rgba="0.95 0.25 0.25 0.45"/>
+      </default>
+      <joint damping="0.0004" armature="0.0008" frictionloss="0.0002"/>
+    </default>
+  </default>
+
+  <asset>
+    <material name="pla_cobalt_slate" rgba="0.22 0.28 0.36 1" roughness="0.55" specular="0.25"/>
+    <material name="pla_carbon_matte" rgba="0.10 0.11 0.13 1" roughness="0.70" specular="0.15"/>
+    <material name="abs_battery_black" rgba="0.14 0.14 0.16 1" roughness="0.60" specular="0.20"/>
+    <material name="electronics_pcb" rgba="0.18 0.42 0.65 1" roughness="0.40" specular="0.50"/>
+    <material name="wheel_rubber_rim" rgba="0.18 0.19 0.21 1" roughness="0.75" specular="0.15"/>
+
+    <mesh name="chassis_base_mesh" file="chassis_base.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="chassis_lid_mesh" file="chassis_lid.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="battery_pack_mesh" file="battery_pack.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="electronics_motors_mesh" file="electronics_and_motors.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="wheel_34mm_mesh" file="wheel_34mm.stl" scale="0.001 0.001 0.001"/>
+  </asset>
+
+  <worldbody>
+    <body name="robot_4wd_rover" pos="0 0 0" quat="1 0 0 0" childclass="rover">
+      <!-- Explicit calibrated chassis + battery + electronics + motor mass & CoM (121.8 g PLA + 165 g 3S pack + 75 g PCB/motors) -->
+      <inertial pos="-0.001 0.0 0.038" mass="0.362" diaginertia="0.00028 0.00042 0.00044"/>
+
+      <!-- Visual meshes (Z=0 chassis bottom, +X forward XIAO end, -X rear switch/charger end) -->
+      <geom name="chassis_base_visual" class="visual" type="mesh" mesh="chassis_base_mesh" material="pla_cobalt_slate"/>
+      <geom name="chassis_lid_visual" class="visual" type="mesh" mesh="chassis_lid_mesh" material="pla_carbon_matte"/>
+      <geom name="battery_pack_visual" class="visual" type="mesh" mesh="battery_pack_mesh" material="abs_battery_black"/>
+      <geom name="electronics_motors_visual" class="visual" type="mesh" mesh="electronics_motors_mesh" material="electronics_pcb"/>
+
+      <!-- Chassis analytic collision envelope (99.0 x 70.0 x 67.0 mm) -->
+      <geom name="chassis_enclosure_collision" class="collision" type="box" pos="-0.0025 0 0.0335" size="0.0495 0.035 0.0335" density="0" mass="0"/>
+
+      <!-- Semantic sites: MPU6050 IMU and XIAO front USB-C marker -->
+      <site name="mpu6050_imu" class="site_marker" type="box" pos="0.0075 -0.013 0.02765" size="0.007 0.005 0.002"/>
+      <site name="front_arrow" class="site_marker" type="sphere" pos="0.047 0 0.027" size="0.003" rgba="0.2 0.9 0.4 0.5"/>
+
+      <!-- 4x 34 mm Driven Wheels (axles at X=+/-31.0 mm, Y=+/-40.8 mm, Z=8.0 mm; axis +Y = forward +X roll) -->
+      <body name="wheel_fl" pos="0.031 0.0408 0.008">
+        <joint name="wheel_fl_joint" type="hinge" axis="0 1 0"/>
+        <geom name="wheel_fl_visual" class="visual" type="mesh" mesh="wheel_34mm_mesh" material="wheel_rubber_rim"/>
+        <geom name="wheel_fl_collision" class="wheel_col" mass="0.012"/>
+      </body>
+
+      <body name="wheel_fr" pos="0.031 -0.0408 0.008">
+        <joint name="wheel_fr_joint" type="hinge" axis="0 1 0"/>
+        <geom name="wheel_fr_visual" class="visual" type="mesh" mesh="wheel_34mm_mesh" quat="0 0 0 1" material="wheel_rubber_rim"/>
+        <geom name="wheel_fr_collision" class="wheel_col" mass="0.012"/>
+      </body>
+
+      <body name="wheel_rl" pos="-0.031 0.0408 0.008">
+        <joint name="wheel_rl_joint" type="hinge" axis="0 1 0"/>
+        <geom name="wheel_rl_visual" class="visual" type="mesh" mesh="wheel_34mm_mesh" material="wheel_rubber_rim"/>
+        <geom name="wheel_rl_collision" class="wheel_col" mass="0.012"/>
+      </body>
+
+      <body name="wheel_rr" pos="-0.031 -0.0408 0.008">
+        <joint name="wheel_rr_joint" type="hinge" axis="0 1 0"/>
+        <geom name="wheel_rr_visual" class="visual" type="mesh" mesh="wheel_34mm_mesh" quat="0 0 0 1" material="wheel_rubber_rim"/>
+        <geom name="wheel_rr_collision" class="wheel_col" mass="0.012"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <contact>
+    <exclude body1="robot_4wd_rover" body2="wheel_fl"/>
+    <exclude body1="robot_4wd_rover" body2="wheel_fr"/>
+    <exclude body1="robot_4wd_rover" body2="wheel_rl"/>
+    <exclude body1="robot_4wd_rover" body2="wheel_rr"/>
+  </contact>
+
+  <actuator>
+    <velocity name="wheel_fl_drive" joint="wheel_fl_joint" kv="0.05" ctrlrange="-12 12" forcerange="-0.18 0.18"/>
+    <velocity name="wheel_fr_drive" joint="wheel_fr_joint" kv="0.05" ctrlrange="-12 12" forcerange="-0.18 0.18"/>
+    <velocity name="wheel_rl_drive" joint="wheel_rl_joint" kv="0.05" ctrlrange="-12 12" forcerange="-0.18 0.18"/>
+    <velocity name="wheel_rr_drive" joint="wheel_rr_joint" kv="0.05" ctrlrange="-12 12" forcerange="-0.18 0.18"/>
+  </actuator>
+
+  <sensor>
+    <accelerometer name="mpu6050_accel" site="mpu6050_imu"/>
+    <gyro name="mpu6050_gyro" site="mpu6050_imu"/>
+    <jointvel name="wheel_fl_vel" joint="wheel_fl_joint"/>
+    <jointvel name="wheel_fr_vel" joint="wheel_fr_joint"/>
+    <jointvel name="wheel_rl_vel" joint="wheel_rl_joint"/>
+    <jointvel name="wheel_rr_vel" joint="wheel_rr_joint"/>
+  </sensor>
+</mujoco>
