@@ -93,6 +93,10 @@
 ```text
 .
 ├── cad/
+│   ├── 3mf/
+│   │   ├── 4WD_Chassis_Base.3mf        # 3MF printable PLA chassis base
+│   │   ├── 4WD_Chassis_Lid.3mf         # 3MF printable flat PLA top cover
+│   │   └── 4WD_Robot_Assembly.3mf      # Complete multi-part 3MF assembly
 │   ├── step/4WD_Robot_Assembly.step    # Complete Fusion 360 assembly (STEP AP214)
 │   └── stl/
 │       ├── 4WD_Chassis_Base.stl        # Support-free 3D-printable PLA chassis base
@@ -116,7 +120,7 @@
 ## Quickstart
 
 ### 1. 3D Printing
-Slice [`cad/stl/4WD_Chassis_Base.stl`](cad/stl/4WD_Chassis_Base.stl) and [`cad/stl/4WD_Chassis_Lid.stl`](cad/stl/4WD_Chassis_Lid.stl) directly in **PLA** (`0.2 mm` layer height, `20–25%` gyroid infill, **no supports required**).
+Slice the `.3mf` files ([`cad/3mf/4WD_Chassis_Base.3mf`](cad/3mf/4WD_Chassis_Base.3mf), [`cad/3mf/4WD_Chassis_Lid.3mf`](cad/3mf/4WD_Chassis_Lid.3mf)) or `.stl` files ([`cad/stl/4WD_Chassis_Base.stl`](cad/stl/4WD_Chassis_Base.stl), [`cad/stl/4WD_Chassis_Lid.stl`](cad/stl/4WD_Chassis_Lid.stl)) directly in **PLA** (`0.2 mm` layer height, `20–25%` gyroid infill, **no supports required**).
 
 ### 2. MuJoCo Simulation
 ```bash
