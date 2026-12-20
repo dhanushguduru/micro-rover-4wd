@@ -1,11 +1,15 @@
-# 4WD Skid-Steer Rover — Fusion 360 CAD & MuJoCo Simulation
+<p align="center">
+  <img src="docs/images/banner.png" alt="MicroRover-4WD Banner" width="100%" />
+</p>
+
+# MicroRover-4WD
+
+> Open-source, support-free 3D-printable **4WD skid-steer rover** (`99.0 × 70.0 × 67.0 mm`, `PLA Plastic`) designed in **Autodesk Fusion 360** and validated in **MuJoCo 4.2.0 / MuJoCo Studio** with differential drive actuation, simulated **MPU6050** IMU heading-hold control, and **Task Studio** navigation verification.
 
 [![MuJoCo](https://img.shields.io/badge/MuJoCo-4.2.0-0A66C2?style=flat-square)](https://mujoco.org/)
 [![Fusion 360](https://img.shields.io/badge/CAD-Autodesk%20Fusion%20360-E56717?style=flat-square)](https://www.autodesk.com/products/fusion-360/overview)
 [![Material](https://img.shields.io/badge/3D%20Print-PLA%20Plastic-2EA043?style=flat-square)](#mechanical--3d-print-specifications)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
-
-A compact, support-free 3D-printable **4WD skid-steer robot rover** (`99.0 × 70.0 × 67.0 mm` enclosure) designed in **Autodesk Fusion 360** and validated in **MuJoCo 4.2.0 / MuJoCo Studio** with differential drive actuation, simulated **MPU6050** IMU heading-hold control, and **Task Studio** navigation verification.
 
 ---
 
