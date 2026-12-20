@@ -5,8 +5,11 @@ __pycache__/
 .venv/
 venv/
 
-# Temporary MuJoCo / Fusion / OS files
+# Temporary MuJoCo / Fusion / OS / ESP-IDF build files
 _verify_scene.xml
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
 .DS_Store
 Thumbs.db
 *.tmp

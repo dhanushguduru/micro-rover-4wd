@@ -1,0 +1,19 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "rover_state.c"
+        "motor_hg7881.c"
+        "imu_mpu6050.c"
+        "control_loop.c"
+        "teleop_wifi.c"
+        "teleop_espnow.c"
+        "teleop_cli.c"
+    INCLUDE_DIRS "."
+    REQUIRES
+        driver
+        esp_wifi
+        esp_netif
+        esp_http_server
+        esp_timer
+        nvs_flash
+)
